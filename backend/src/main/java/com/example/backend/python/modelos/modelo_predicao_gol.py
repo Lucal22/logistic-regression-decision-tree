@@ -1,23 +1,10 @@
 import joblib
-import pandas as pd
+
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix
-
-from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 
-
-def carregar_e_preparar_dados(caminho_csv):
-    df = pd.read_csv(caminho_csv)
-
-    colunas_x = ["chutes", "posse_de_bola", "passes" , "escanteios", "local"]
-    x = df[colunas_x]
-
-    y = (df["gols_marcados"] >= 1).astype(int)
-
-
-    return train_test_split(x, y, test_size=0.2, random_state=42, stratify=y)
 
 class ModeloPredicaoGol:
     def __init__(self, nome, estimador, usar_scaler= True):
