@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from modelos.modelo_predicao_gol import ModeloPredicaoGol
+from modelos.modelo_predicao_resultado import ModeloPredicaoResultado
 
 BASE_DIR = Path(__file__).resolve().parent
 PASTA_ARTEFATOS = BASE_DIR / "artefatos"
@@ -21,39 +22,60 @@ class PartidaInput(BaseModel):
     local: Literal["mandante", "visitante"]
 
 class PartidaAvaliacaoItem(PartidaInput):
-    marcou_gol_real: int = Field(..., ge=0, le=1)
+    marcou_gol_real: int = Field(..., ge=0, le=1, description="0 = Não marcou gol, 1 = Marcou gol")
+    res_partida: int = Field(..., ge=0, le=2, description="0 = Derrota, 1 = Empate, 2 = Vitória")
 
 class LoteAvaliacaoInput(BaseModel):
     partidas: List[PartidaAvaliacaoItem] = Field(..., min_length=1)
 
 # Carrega pipelines e métricas na inicialização do servidor
-modelo_regressao = ModeloPredicaoGol.carregar(PASTA_ARTEFATOS / "modelo_regressao.joblib")
-modelo_arvore = ModeloPredicaoGol.carregar(PASTA_ARTEFATOS / "modelo_arvore.joblib")
+modelo_regressao_gol = ModeloPredicaoGol.carregar(PASTA_ARTEFATOS / "modelo_regressao.joblib")
+modelo_arvore_gol = ModeloPredicaoGol.carregar(PASTA_ARTEFATOS / "modelo_arvore.joblib")
+modelo_regressao_res = ModeloPredicaoResultado.carregar(PASTA_ARTEFATOS / "modelo_regressao_resultado.joblib")
+modelo_arvore_res = ModeloPredicaoResultado.carregar(PASTA_ARTEFATOS / "modelo_arvore_resultado.joblib")
 
 @app.post("/predict")
 def prever_gol(dados: PartidaInput):
     entrada_df = pd.DataFrame([dados.model_dump()])[COLUNAS_FEATURES]
     return {
-        "arvoreDecisao": modelo_arvore.predicao(entrada_df),
-        "regressaoLogistica": modelo_regressao.predicao(entrada_df),
+        "predicaoGol": {
+            "arvoreDecisao": modelo_arvore_gol.predicao(entrada_df),
+            "regressaoLogistica": modelo_regressao_gol.predicao(entrada_df),
+        },
+        "predicaoResultado": {
+            "arvoreDecisao": modelo_arvore_res.predicao(entrada_df),
+            "regressaoLogistica": modelo_regressao_res.predicao(entrada_df),
+        }
     }
 
 @app.post("/test_manual")
 def test_manual(dados: LoteAvaliacaoInput):
     df_lote = pd.DataFrame([dado.model_dump() for dado in dados.partidas])
-    x_lote = df_lote[["chutes", "posse_de_bola", "passes", "escanteios", "local"]]
-    y_lote = df_lote["marcou_gol_real"]
-    metricas_arvore = modelo_arvore.teste(x_lote, y_lote)
-    metricas_regressao = modelo_regressao.teste(x_lote, y_lote)
+    x_lote = df_lote[COLUNAS_FEATURES]
+    y_lote_gol = df_lote["marcou_gol_real"]
+    y_lote_res = df_lote["res_partida"]
+
     return {
-        "totalPartidas": len(y_lote),
-        "arvoreDecisao": metricas_arvore,
-        "regressaoLogistica": metricas_regressao,
+        "totalPartidas": len(df_lote),
+        "predicaoGol": {
+            "arvoreDecisao": modelo_arvore_gol.teste(x_lote, y_lote_gol),
+            "regressaoLogistica": modelo_regressao_gol.teste(x_lote, y_lote_gol),
+        },
+        "predicaoResultado": {
+            "arvoreDecisao": modelo_arvore_res.teste(x_lote, y_lote_res),
+            "regressaoLogistica": modelo_regressao_res.teste(x_lote, y_lote_res),
+        },
     }
 
 @app.get("/metricas")
 def obter_metricas():
     return {
-        "arvoreDecisao": modelo_arvore.metricas_globais,
-        "regressaoLogistica": modelo_regressao.metricas_globais,
+        "predicaoGol": {
+            "arvoreDecisao": modelo_arvore_gol.metricas_globais,
+            "regressaoLogistica": modelo_regressao_gol.metricas_globais,
+        },
+        "predicaoResultado": {
+            "arvoreDecisao": modelo_arvore_res.metricas_globais,
+            "regressaoLogistica": modelo_regressao_res.metricas_globais,
+        }
     }
