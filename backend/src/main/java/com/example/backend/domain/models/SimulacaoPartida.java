@@ -36,22 +36,22 @@ public class SimulacaoPartida {
 
     //Gols
 
-    @Column(name = "arvore_classe_predita", nullable = false)
-    private Integer arvoreClassePredita;
+    @Column(name = "arvore_classe_predicao", nullable = false)
+    private Integer arvoreClassePredicao;
 
     @Column(name = "arvore_probabilidade_gol", nullable = false)
     private Double arvoreProbabilidadeGol;
 
-    @Column(name = "regressao_classe_predita", nullable = false)
-    private Integer regressaoClassePredita;
+    @Column(name = "regressao_classe_predicao", nullable = false)
+    private Integer regressaoClassePredicao;
 
     @Column(name = "regressao_probabilidade_gol", nullable = false)
     private Double regressaoProbabilidadeGol;
 
     //Resultados
 
-    @Column(name = "arvore_classe_predita_resultado", nullable = false)
-    private Integer arvoreClassePreditaResultado;
+    @Column(name = "arvore_classe_predicao_resultado", nullable = false)
+    private Integer arvoreClassePredicaoResultado;
 
     @Column(name = "arvore_probabilidade_vitoria", nullable = false)
     private Double arvoreProbabilidadeVitoria;
@@ -62,8 +62,8 @@ public class SimulacaoPartida {
     @Column(name = "arvore_probabilidade_empate", nullable = false)
     private Double arvoreProbabilidadeEmpate;
 
-    @Column(name = "regressao_classe_predita_resultado", nullable = false)
-    private Integer regressaoClassePreditaResultado;
+    @Column(name = "regressao_classe_predicao_resultado", nullable = false)
+    private Integer regressaoClassePredicaoResultado;
 
     @Column(name = "regressao_probabilidade_vitoria", nullable = false)
     private Double regressaoProbabilidadeVitoria;

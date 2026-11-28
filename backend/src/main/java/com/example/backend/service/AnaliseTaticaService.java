@@ -28,9 +28,9 @@ public class AnaliseTaticaService {
             ModeloResultadoPartida arvoreRes,
             ModeloResultadoPartida regressaoRes
     ) {
-        boolean consensoGol = arvoreGol.classePredita() == 1 && regressaoGol.classePredita() == 1;
-        boolean consensoVitoria = arvoreRes.classePredita() == 2 && regressaoRes.classePredita() == 2;
-        boolean consensoDerrota = arvoreRes.classePredita() == 0 && regressaoRes.classePredita() == 0;
+        boolean consensoGol = arvoreGol.classePredicao() == 1 && regressaoGol.classePredicao() == 1;
+        boolean consensoVitoria = arvoreRes.classePredicao() == 2 && regressaoRes.classePredicao() == 2;
+        boolean consensoDerrota = arvoreRes.classePredicao() == 0 && regressaoRes.classePredicao() == 0;
         double mediaProbGol = (arvoreGol.probabilidadeGol() + regressaoGol.probabilidadeGol()) / 2.0;
 
         if (consensoGol && consensoVitoria) {
@@ -49,7 +49,7 @@ public class AnaliseTaticaService {
                     TendenciaOfensiva.DESEMPENHO_INCONSISTENTE,
                     "Alerta Tático (Gol sem Vitória): modelos indicam tendência de marcar gol, mas apontam risco de derrota. Reforçar recomposição defensiva."
             );
-        } else if (arvoreGol.classePredita() == 1 || regressaoGol.classePredita() == 1) {
+        } else if (arvoreGol.classePredicao() == 1 || regressaoGol.classePredicao() == 1) {
             return new ResultadoConsolidado(
                     TendenciaOfensiva.DESEMPENHO_INCONSISTENTE,
                     "Cenário Equilibrado / Divergente: modelos divergem quanto ao gol ou resultado ("

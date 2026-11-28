@@ -62,7 +62,7 @@ class ModeloPredicaoResultado:
 
         return {
             "modelo": self.nome,
-            "classePredita": classe,
+            "classePredicao": classe,
             "rotulo": rotulos[classe],
             "probabilidadeDerrota": round(float(probs[0]), 4),
             "probabilidadeEmpate": round(float(probs[1]), 4),

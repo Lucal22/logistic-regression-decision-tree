@@ -16,13 +16,13 @@ public record PythonPredictResponse(
 
     public record ModeloGolResultado(
             String modelo,
-            Integer classePredita,
+            Integer classePredicao,
             Double probabilidadeGol
     ) {}
 
     public record ModeloResultadoPartida(
             String modelo,
-            Integer classePredita,
+            Integer classePredicao,
             String rotulo,
             Double probabilidadeDerrota,
             Double probabilidadeEmpate,

@@ -54,16 +54,16 @@ public class SimulacaoService {
                 .passes(request.passes())
                 .escanteios(request.escanteios())
                 .local(request.local())
-                .arvoreClassePredita(predicao.predicaoGol().arvoreDecisao().classePredita())
+                .arvoreClassePredicao(predicao.predicaoGol().arvoreDecisao().classePredicao())
                 .arvoreProbabilidadeGol(predicao.predicaoGol().arvoreDecisao().probabilidadeGol())
-                .regressaoClassePredita(predicao.predicaoGol().regressaoLogistica().classePredita())
+                .regressaoClassePredicao(predicao.predicaoGol().regressaoLogistica().classePredicao())
                 .regressaoProbabilidadeGol(predicao.predicaoGol().regressaoLogistica().probabilidadeGol())
 
-                .arvoreClassePreditaResultado(predicao.predicaoResultado().arvoreDecisao().classePredita())
+                .arvoreClassePredicaoResultado(predicao.predicaoResultado().arvoreDecisao().classePredicao())
                 .arvoreProbabilidadeVitoria(predicao.predicaoResultado().arvoreDecisao().probabilidadeVitoria())
                 .arvoreProbabilidadeDerrota(predicao.predicaoResultado().arvoreDecisao().probabilidadeDerrota())
                 .arvoreProbabilidadeEmpate(predicao.predicaoResultado().arvoreDecisao().probabilidadeEmpate())
-                .regressaoClassePreditaResultado(predicao.predicaoResultado().regressaoLogistica().classePredita())
+                .regressaoClassePredicaoResultado(predicao.predicaoResultado().regressaoLogistica().classePredicao())
                 .regressaoProbabilidadeVitoria(predicao.predicaoResultado().regressaoLogistica().probabilidadeVitoria())
                 .regressaoProbabilidadeDerrota(predicao.predicaoResultado().regressaoLogistica().probabilidadeDerrota())
                 .regressaoProbabilidadeEmpate(predicao.predicaoResultado().regressaoLogistica().probabilidadeEmpate())
@@ -94,28 +94,28 @@ public class SimulacaoService {
                         new GrupoPredicaoGol(
                                 new ModeloGolResultado(
                                         "ARVORE DE DECISAO",
-                                        s.getArvoreClassePredita(),
+                                        s.getArvoreClassePredicao(),
                                         s.getArvoreProbabilidadeGol()
                                 ),
                                 new ModeloGolResultado(
                                         "REGRESSÃO LOGISTICA",
-                                        s.getRegressaoClassePredita(),
+                                        s.getRegressaoClassePredicao(),
                                         s.getRegressaoProbabilidadeGol()
                                 )
                         ),
                         new GrupoPredicaoResultado(
                                 new ModeloResultadoPartida(
                                         "ARVORE DE DECISAO",
-                                        s.getArvoreClassePreditaResultado(),
-                                        converterRotuloResultado(s.getArvoreClassePreditaResultado()),
+                                        s.getArvoreClassePredicaoResultado(),
+                                        converterRotuloResultado(s.getArvoreClassePredicaoResultado()),
                                         s.getArvoreProbabilidadeDerrota(),
                                         s.getArvoreProbabilidadeEmpate(),
                                         s.getArvoreProbabilidadeVitoria()
                                 ),
                                 new ModeloResultadoPartida(
                                         "REGRESSÃO LOGISTICA",
-                                        s.getRegressaoClassePreditaResultado(),
-                                        converterRotuloResultado(s.getRegressaoClassePreditaResultado()),
+                                        s.getRegressaoClassePredicaoResultado(),
+                                        converterRotuloResultado(s.getRegressaoClassePredicaoResultado()),
                                         s.getRegressaoProbabilidadeDerrota(),
                                         s.getRegressaoProbabilidadeEmpate(),
                                         s.getRegressaoProbabilidadeVitoria()

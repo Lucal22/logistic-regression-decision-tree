@@ -60,7 +60,7 @@ class ModeloPredicaoGol:
         probabilidade = float(self.pipeline.predict_proba(dados_partida)[0][1])
         return {
             "modelo": self.nome,
-            "classePredita": classe,
+            "classePredicao": classe,
             "probabilidadeGol": round(probabilidade, 4),
         }
 
