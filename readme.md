@@ -1,8 +1,10 @@
-# ⚽ Sistema de Apoio à Decisão (SAD) — Predição de Eficiência Ofensiva e Gols no Futebol
+# ⚽ Sistema de Apoio à Decisão (SAD) — Predição de Gols e Resultados no Futebol
 
-Aplicação full-stack desenvolvida para apoiar decisões táticas no futebol por meio da predição da probabilidade de um time marcar ao menos um gol (`1` = Marca Gol, `0` = Não Marca Gol) com base em estatísticas ofensivas da partida.
+Aplicação full-stack desenvolvida para apoiar decisões táticas no futebol por meio de duas frentes preditivas baseadas em estatísticas ofensivas da partida:
+1. **Predição de Gols (Classificação Binária):** Probabilidade de uma equipe marcar ao menos um gol (`1` = Marca Gol, `0` = Não Marca Gol).
+2. **Predição de Resultado da Partida (Classificação Multiclasse):** Probabilidade do desfecho final da equipe no jogo (`2` = Vitória, `1` = Empate, `0` = Derrota).
 
-O sistema combina **dois modelos clássicos de Machine Learning** (**Árvore de Decisão** e **Regressão Logística**) executados em paralelo, cruzando suas predições por meio de regras de negócio para gerar recomendações táticas consolidadas, análise de fatores ofensivos e métricas comparativas de desempenho.
+O sistema combina **dois algoritmos clássicos de Machine Learning** (**Árvore de Decisão** e **Regressão Logística**) executados em paralelo para ambas as tarefas (4 modelos treinados), cruzando suas predições por meio de regras de negócio para gerar recomendações táticas consolidadas, análise de fatores ofensivos e métricas comparativas de desempenho.
 
 ---
 
@@ -19,7 +21,9 @@ A partir dos registros de partidas do Campeonato Brasileiro, foram selecionadas 
 4. `escanteios` — Total de escanteios a favor.
 5. `local` — Mando de campo (`"mandante"` ou `"visitante"`).
 
-- **Variável-Alvo ($y$):** Conversão binária de `gols_marcados` (`1` quando `gols_marcados >= 1`; `0` quando `gols_marcados == 0`).
+### Variáveis-Alvo ($y$)
+- **Modelo de Gols ($y_{gol}$):** Conversão binária de `gols_marcados` (`1` quando `gols_marcados >= 1`; `0` quando `gols_marcados == 0`).
+- **Modelo de Resultado ($y_{res}$):** Mapeamento multiclasse da coluna `resultado` (`0` = `"derrota"`, `1` = `"empate"`, `2` = `"vitoria"`).
 
 ---
 
