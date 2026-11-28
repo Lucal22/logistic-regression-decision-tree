@@ -34,6 +34,8 @@ public class SimulacaoPartida {
     @Column(nullable = false, length = 20)
     private String local;
 
+    //Gols
+
     @Column(name = "arvore_classe_predita", nullable = false)
     private Integer arvoreClassePredita;
 
@@ -45,6 +47,32 @@ public class SimulacaoPartida {
 
     @Column(name = "regressao_probabilidade_gol", nullable = false)
     private Double regressaoProbabilidadeGol;
+
+    //Resultados
+
+    @Column(name = "arvore_classe_predita_resultado", nullable = false)
+    private Integer arvoreClassePreditaResultado;
+
+    @Column(name = "arvore_probabilidade_vitoria", nullable = false)
+    private Double arvoreProbabilidadeVitoria;
+
+    @Column(name = "arvore_probabilidade_derrota", nullable = false)
+    private Double arvoreProbabilidadeDerrota;
+
+    @Column(name = "arvore_probabilidade_empate", nullable = false)
+    private Double arvoreProbabilidadeEmpate;
+
+    @Column(name = "regressao_classe_predita_resultado", nullable = false)
+    private Integer regressaoClassePreditaResultado;
+
+    @Column(name = "regressao_probabilidade_vitoria", nullable = false)
+    private Double regressaoProbabilidadeVitoria;
+
+    @Column(name = "regressao_probabilidade_derrota", nullable = false)
+    private Double regressaoProbabilidadeDerrota;
+
+    @Column(name = "regressao_probabilidade_empate", nullable = false)
+    private Double regressaoProbabilidadeEmpate;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tendencia_ofensiva", nullable = false, length = 35)

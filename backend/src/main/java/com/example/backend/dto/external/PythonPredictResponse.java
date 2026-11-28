@@ -1,12 +1,31 @@
 package com.example.backend.dto.external;
 
 public record PythonPredictResponse(
-        ModeloResultado arvoreDecisao,
-        ModeloResultado regressaoLogistica
+        GrupoPredicaoGol predicaoGol,
+        GrupoPredicaoResultado predicaoResultado
 ) {
-    public record ModeloResultado(
+    public record GrupoPredicaoGol(
+            ModeloGolResultado arvoreDecisao,
+            ModeloGolResultado regressaoLogistica
+    ) {}
+
+    public record GrupoPredicaoResultado(
+            ModeloResultadoPartida arvoreDecisao,
+            ModeloResultadoPartida regressaoLogistica
+    ) {}
+
+    public record ModeloGolResultado(
             String modelo,
             Integer classePredita,
             Double probabilidadeGol
+    ) {}
+
+    public record ModeloResultadoPartida(
+            String modelo,
+            Integer classePredita,
+            String rotulo,
+            Double probabilidadeDerrota,
+            Double probabilidadeEmpate,
+            Double probabilidadeVitoria
     ) {}
 }

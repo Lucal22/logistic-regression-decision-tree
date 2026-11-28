@@ -35,7 +35,7 @@ modelo_regressao_res = ModeloPredicaoResultado.carregar(PASTA_ARTEFATOS / "model
 modelo_arvore_res = ModeloPredicaoResultado.carregar(PASTA_ARTEFATOS / "modelo_arvore_resultado.joblib")
 
 @app.post("/predict")
-def prever_gol(dados: PartidaInput):
+def prever_partida(dados: PartidaInput):
     entrada_df = pd.DataFrame([dados.model_dump()])[COLUNAS_FEATURES]
     return {
         "predicaoGol": {

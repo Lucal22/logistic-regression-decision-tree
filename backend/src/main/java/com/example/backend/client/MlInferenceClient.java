@@ -14,7 +14,7 @@ public class MlInferenceClient {
 
     private final RestClient mlRestClient;
 
-    public PythonPredictResponse preverGol(PythonPartidaRequest request) {
+    public PythonPredictResponse preverPartida(PythonPartidaRequest request) {
         try {
             return mlRestClient.post()
                     .uri("/predict")

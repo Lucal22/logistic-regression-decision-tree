@@ -11,5 +11,9 @@ public record PartidaTesteManualItemDTO(
 
         @NotNull(message = "O gabarito (marcouGolReal) é obrigatório")
         @Min(0) @Max(1)
-        Integer marcouGolReal
+        Integer marcouGolReal,
+        @NotNull(message = "O gabarito (resPartida) é obrigatório")
+        @Min(0) @Max(2)
+        Integer resPartida
+
 ) {}

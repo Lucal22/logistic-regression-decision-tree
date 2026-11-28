@@ -3,7 +3,7 @@ package com.example.backend.service;
 import com.example.backend.client.MlInferenceClient;
 import com.example.backend.domain.models.SimulacaoPartida;
 import com.example.backend.dto.external.*;
-import com.example.backend.dto.external.PythonPredictResponse.ModeloResultado;
+import com.example.backend.dto.external.PythonPredictResponse.*;
 import com.example.backend.dto.external.PythonTesteManualRequest.PythonPartidaAvaliacaoItem;
 import com.example.backend.dto.request.PartidaRequestDTO;
 import com.example.backend.dto.request.TesteManualRequestDTO;
@@ -36,12 +36,14 @@ public class SimulacaoService {
         );
 
         // FastAPI
-        PythonPredictResponse predicao = mlInferenceClient.preverGol(pythonRequest);
+        PythonPredictResponse predicao = mlInferenceClient.preverPartida(pythonRequest);
 
-        // Compara as duas predições
+        // Compara as predições
         ResultadoConsolidado consolidado = analiseTaticaService.consolidarDecisao(
-                predicao.arvoreDecisao(),
-                predicao.regressaoLogistica()
+                predicao.predicaoGol().arvoreDecisao(),
+                predicao.predicaoGol().regressaoLogistica(),
+                predicao.predicaoResultado().arvoreDecisao(),
+                predicao.predicaoResultado().regressaoLogistica()
         );
         List<String> fatores = analiseTaticaService.analisarIndicadoresOfensivos(request);
 
@@ -52,10 +54,19 @@ public class SimulacaoService {
                 .passes(request.passes())
                 .escanteios(request.escanteios())
                 .local(request.local())
-                .arvoreClassePredita(predicao.arvoreDecisao().classePredita())
-                .arvoreProbabilidadeGol(predicao.arvoreDecisao().probabilidadeGol())
-                .regressaoClassePredita(predicao.regressaoLogistica().classePredita())
-                .regressaoProbabilidadeGol(predicao.regressaoLogistica().probabilidadeGol())
+                .arvoreClassePredita(predicao.predicaoGol().arvoreDecisao().classePredita())
+                .arvoreProbabilidadeGol(predicao.predicaoGol().arvoreDecisao().probabilidadeGol())
+                .regressaoClassePredita(predicao.predicaoGol().regressaoLogistica().classePredita())
+                .regressaoProbabilidadeGol(predicao.predicaoGol().regressaoLogistica().probabilidadeGol())
+
+                .arvoreClassePreditaResultado(predicao.predicaoResultado().arvoreDecisao().classePredita())
+                .arvoreProbabilidadeVitoria(predicao.predicaoResultado().arvoreDecisao().probabilidadeVitoria())
+                .arvoreProbabilidadeDerrota(predicao.predicaoResultado().arvoreDecisao().probabilidadeDerrota())
+                .arvoreProbabilidadeEmpate(predicao.predicaoResultado().arvoreDecisao().probabilidadeEmpate())
+                .regressaoClassePreditaResultado(predicao.predicaoResultado().regressaoLogistica().classePredita())
+                .regressaoProbabilidadeVitoria(predicao.predicaoResultado().regressaoLogistica().probabilidadeVitoria())
+                .regressaoProbabilidadeDerrota(predicao.predicaoResultado().regressaoLogistica().probabilidadeDerrota())
+                .regressaoProbabilidadeEmpate(predicao.predicaoResultado().regressaoLogistica().probabilidadeEmpate())
                 .tendenciaOfensiva(consolidado.tendencia())
                 .recomendacaoTatica(consolidado.recomendacao())
                 .build();
@@ -65,8 +76,8 @@ public class SimulacaoService {
         return new SimulacaoResponseDTO(
                 salva.getId(),
                 salva.getDataHoraSimulacao(),
-                predicao.arvoreDecisao(),
-                predicao.regressaoLogistica(),
+                predicao.predicaoGol(),
+                predicao.predicaoResultado(),
                 salva.getTendenciaOfensiva(),
                 salva.getRecomendacaoTatica(),
                 fatores
@@ -80,13 +91,51 @@ public class SimulacaoService {
                 .map(s -> new SimulacaoResponseDTO(
                         s.getId(),
                         s.getDataHoraSimulacao(),
-                        new ModeloResultado("ARVORE DE DECISAO", s.getArvoreClassePredita(), s.getArvoreProbabilidadeGol()),
-                        new ModeloResultado("REGRESSÃO LOGISTICA", s.getRegressaoClassePredita(), s.getRegressaoProbabilidadeGol()),
+                        new GrupoPredicaoGol(
+                                new ModeloGolResultado(
+                                        "ARVORE DE DECISAO",
+                                        s.getArvoreClassePredita(),
+                                        s.getArvoreProbabilidadeGol()
+                                ),
+                                new ModeloGolResultado(
+                                        "REGRESSÃO LOGISTICA",
+                                        s.getRegressaoClassePredita(),
+                                        s.getRegressaoProbabilidadeGol()
+                                )
+                        ),
+                        new GrupoPredicaoResultado(
+                                new ModeloResultadoPartida(
+                                        "ARVORE DE DECISAO",
+                                        s.getArvoreClassePreditaResultado(),
+                                        converterRotuloResultado(s.getArvoreClassePreditaResultado()),
+                                        s.getArvoreProbabilidadeDerrota(),
+                                        s.getArvoreProbabilidadeEmpate(),
+                                        s.getArvoreProbabilidadeVitoria()
+                                ),
+                                new ModeloResultadoPartida(
+                                        "REGRESSÃO LOGISTICA",
+                                        s.getRegressaoClassePreditaResultado(),
+                                        converterRotuloResultado(s.getRegressaoClassePreditaResultado()),
+                                        s.getRegressaoProbabilidadeDerrota(),
+                                        s.getRegressaoProbabilidadeEmpate(),
+                                        s.getRegressaoProbabilidadeVitoria()
+                                )
+                        ),
                         s.getTendenciaOfensiva(),
                         s.getRecomendacaoTatica(),
                         List.of()
                 ))
                 .toList();
+    }
+
+    private String converterRotuloResultado(Integer classe) {
+        if (classe == null) return null;
+        return switch (classe) {
+            case 0 -> "DERROTA";
+            case 1 -> "EMPATE";
+            case 2 -> "VITORIA";
+            default -> "DESCONHECIDO";
+        };
     }
 
     public PythonTesteManualResponse avaliarLoteManual(TesteManualRequestDTO request) {
@@ -97,7 +146,8 @@ public class SimulacaoService {
                         p.passes(),
                         p.escanteios(),
                         p.local(),
-                        p.marcouGolReal()
+                        p.marcouGolReal(),
+                        p.resPartida()
                 ))
                 .toList();
 

@@ -12,6 +12,7 @@ public record PythonTesteManualRequest(
             Integer passes,
             Integer escanteios,
             String local,
-            @JsonProperty("marcou_gol_real") Integer marcouGolReal
+            @JsonProperty("marcou_gol_real") Integer marcouGolReal,
+            @JsonProperty("res_partida") Integer resPartida
     ) {}
 }
