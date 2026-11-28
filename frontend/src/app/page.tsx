@@ -14,19 +14,19 @@ const PROCESS_STEPS = [
   {
     step: "1. Entrada Estatística",
     description:
-      "Informe volume ofensivo, posse de bola, passes, escanteios e mando de campo da partida.",
+      "Informe as 5 estatísticas da partida (chutes, posse de bola, passes, escanteios e mando de campo).",
     icon: ClipboardList,
   },
   {
-    step: "2. Inferência Comparativa (ML)",
+    step: "2. Inferência Dupla (ML)",
     description:
-      "Os dois modelos treinados em scikit-learn calculam classe predita e probabilidade de gol em paralelo.",
+      "Árvore de Decisão e Regressão Logística avaliam em paralelo a chance de gol e o desfecho da partida (Vitória, Empate ou Derrota).",
     icon: BrainCircuit,
   },
   {
     step: "3. Consolidação Tática (SAD)",
     description:
-      "O motor Spring Boot cruza os vereditos, classifica a tendência ofensiva e gera recomendações táticas.",
+      "O motor Spring Boot cruza os vereditos de gol e resultado, classifica a tendência ofensiva e gera recomendações táticas.",
     icon: Layers,
   },
 ];
@@ -64,11 +64,11 @@ export default function HomePage() {
             Sistema de Apoio à Decisão • Análise Preditiva no Futebol
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Predição de Gols com Modelos Comparativos de Machine Learning
+            Predição de Gols e Resultados com Machine Learning Comparativo
           </h1>
           <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">
-            Cruze estatísticas de jogo — chutes, posse de bola, passes,
-            escanteios e mando de campo — com os modelos{" "}
+            A partir das 5 estatísticas da partida — chutes, posse de bola,
+            passes, escanteios e local — os modelos{" "}
             <strong className="font-semibold text-slate-900">
               Árvore de Decisão
             </strong>{" "}
@@ -76,7 +76,13 @@ export default function HomePage() {
             <strong className="font-semibold text-slate-900">
               Regressão Logística
             </strong>{" "}
-            para obter probabilidades, diagnóstico tático e avaliação histórica.
+            avaliam simultaneamente a probabilidade de{" "}
+            <strong className="font-semibold text-slate-900">marcar gol</strong>{" "}
+            e o{" "}
+            <strong className="font-semibold text-slate-900">
+              desfecho da partida (Vitória, Empate ou Derrota)
+            </strong>
+            .
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -143,15 +149,15 @@ export default function HomePage() {
                 Regressão Logística
               </h3>
               <p className="text-xs text-slate-500">
-                Modelo probabilístico linear calibrado
+                Classificação binária e multiclasse calibrada
               </p>
             </div>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Realiza a ponderação linear das estatísticas normalizadas da partida
-            (chutes, posse, passes, escanteios e mando) para estimar a chance
-            contínua de gol, destacando-se pela alta sensibilidade (recall) na
-            detecção de cenários ofensivos.
+            Realiza a ponderação linear das 5 estatísticas normalizadas (chutes,
+            posse de bola, passes, escanteios e local) para estimar a chance de
+            gol e a distribuição de probabilidades entre Vitória, Empate e
+            Derrota.
           </p>
         </article>
 
@@ -165,14 +171,14 @@ export default function HomePage() {
                 Árvore de Decisão
               </h3>
               <p className="text-xs text-slate-500">
-                Classificação não linear por regras
+                Regras não lineares para gol e desfecho
               </p>
             </div>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Segmenta o comportamento da equipe por meio de regras táticas
-            interpretáveis baseadas em limiares ofensivos e combinações de
-            volume de jogo, facilitando a leitura de divergências entre modelos.
+            Segmenta o desempenho da equipe por limiares ofensivos e combinações
+            das 5 variáveis de jogo para prever tanto a ocorrência de gol quanto
+            o resultado final (Vitória, Empate ou Derrota).
           </p>
         </article>
       </section>

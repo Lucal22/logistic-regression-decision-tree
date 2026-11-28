@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, RefreshCw } from "lucide-react";
+import { Info, Loader2, RefreshCw } from "lucide-react";
 import { buscarMetricasGlobais } from "@/services/api";
 import type { MetricasGlobaisResponse } from "@/types/sad";
 import { MetricasModeloCard } from "@/components/MetricasModeloCard";
@@ -60,7 +60,8 @@ export function MetricasTab() {
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
             Comparativo técnico oficial entre Regressão Logística e Árvore de
-            Decisão na base histórica de partidas.
+            Decisão para Predição de Gols (binária) e Resultado da Partida
+            (multiclasse).
           </p>
         </div>
 
@@ -92,19 +93,77 @@ export function MetricasTab() {
           </div>
         </div>
       ) : data ? (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <MetricasModeloCard
-            titulo="Regressão Logística"
-            subtitulo="Base histórica oficial (dados coletados)"
-            metricas={data.regressaoLogistica}
-            testId="card-global-regressao-logistica"
-          />
-          <MetricasModeloCard
-            titulo="Árvore de Decisão"
-            subtitulo="Base histórica oficial (dados coletados)"
-            metricas={data.arvoreDecisao}
-            testId="card-global-arvore-decisao"
-          />
+        <div className="space-y-8">
+          {/* Seção 1: Métricas — Predição de Gols (Binário) */}
+          <section className="space-y-3">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                1. Métricas — Predição de Gols (Binário)
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Classificação binária entre Não Marca Gol (0) e Marca Gol (1).
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <MetricasModeloCard
+                titulo="Regressão Logística — Gols"
+                subtitulo="Base histórica oficial (dados coletados)"
+                metricas={data.predicaoGol.regressaoLogistica}
+                testId="card-global-regressao-logistica"
+              />
+              <MetricasModeloCard
+                titulo="Árvore de Decisão — Gols"
+                subtitulo="Base histórica oficial (dados coletados)"
+                metricas={data.predicaoGol.arvoreDecisao}
+                testId="card-global-arvore-decisao"
+              />
+            </div>
+          </section>
+
+          {/* Seção 2: Métricas — Predição de Resultado (Multiclasse) */}
+          <section className="space-y-3">
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                2. Métricas — Predição de Resultado: Vitória / Empate / Derrota
+                (Multiclasse)
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Classificação multiclasse avaliada com matriz de confusão 3×3.
+              </p>
+            </div>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs leading-relaxed text-amber-900">
+              <Info
+                className="mt-0.5 h-4 w-4 shrink-0 text-amber-700"
+                aria-hidden="true"
+              />
+              <div>
+                <span className="font-semibold">
+                  Nota sobre a classe Empate (1) na base histórica:
+                </span>{" "}
+                Empates possuem menor representatividade amostral e exibem
+                estatísticas intermediárias próximas às fronteiras de Vitória e
+                Derrota, o que naturalmente gera maior confusão com as classes
+                extremas na matriz 3×3.
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <MetricasModeloCard
+                titulo="Regressão Logística — Resultado"
+                subtitulo="Base histórica oficial (Derrota / Empate / Vitória)"
+                metricas={data.predicaoResultado.regressaoLogistica}
+                testId="card-global-regressao-resultado"
+              />
+              <MetricasModeloCard
+                titulo="Árvore de Decisão — Resultado"
+                subtitulo="Base histórica oficial (Derrota / Empate / Vitória)"
+                metricas={data.predicaoResultado.arvoreDecisao}
+                testId="card-global-arvore-resultado"
+              />
+            </div>
+          </section>
         </div>
       ) : null}
     </div>

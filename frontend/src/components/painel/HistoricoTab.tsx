@@ -3,30 +3,61 @@
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { listarSimulacoes } from "@/services/api";
-import type { ModeloPredicao, SimulacaoResponse } from "@/types/sad";
+import type {
+  ModeloGolResultado,
+  ModeloResultadoPartida,
+  SimulacaoResponse,
+} from "@/types/sad";
 import {
   formatDateTimePtBr,
   formatPercent,
+  getResultadoPartidaStyle,
+  getResultadoPrincipalProb,
   getTendenciaStyle,
 } from "@/lib/sad-ui";
 import { ApiErrorAlert } from "@/components/painel/ApiErrorAlert";
 
-function PredicaoBadge({ predicao }: { predicao: ModeloPredicao }) {
-  const marcaGol = predicao.classePredita === 1;
+function PredicaoDuplaCell({
+  gol,
+  resultado,
+}: {
+  gol: ModeloGolResultado;
+  resultado: ModeloResultadoPartida;
+}) {
+  const marcaGol = gol.classePredicao === 1;
+  const resultadoStyle = getResultadoPartidaStyle(
+    resultado.rotulo,
+    resultado.classePredicao
+  );
+  const probPrincipal = getResultadoPrincipalProb(resultado);
+
   return (
-    <div className="flex flex-col gap-0.5">
-      <span
-        className={`inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
-          marcaGol
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-            : "border-rose-200 bg-rose-50 text-rose-700"
-        }`}
-      >
-        {marcaGol ? "Gol (1)" : "Não Gol (0)"}
-      </span>
-      <span className="font-mono text-xs text-slate-500">
-        {formatPercent(predicao.probabilidadeGol)}
-      </span>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-1.5">
+        <span
+          className={`inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${
+            marcaGol
+              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+              : "border-rose-200 bg-rose-50 text-rose-700"
+          }`}
+        >
+          {marcaGol ? "Gol (1)" : "Não Gol (0)"}
+        </span>
+        <span className="font-mono text-xs text-slate-500">
+          {formatPercent(gol.probabilidadeGol)}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        <span
+          className={`inline-flex w-fit items-center rounded-full border px-2 py-0.5 text-xs font-semibold ${resultadoStyle.badgeClass}`}
+        >
+          {resultadoStyle.label}
+        </span>
+        <span className="font-mono text-xs text-slate-500">
+          {formatPercent(probPrincipal)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -83,8 +114,8 @@ export function HistoricoTab() {
             Histórico de Simulações Salvas
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Registros persistidos no PostgreSQL ordenados da simulação mais
-            recente para a mais antiga.
+            Registros persistidos no PostgreSQL com predições de gol e resultado
+            da partida para ambos os modelos.
           </p>
         </div>
 
@@ -127,14 +158,16 @@ export function HistoricoTab() {
           <div className="overflow-x-auto">
             <table
               data-testid="tabela-historico"
-              className="w-full min-w-[820px] border-collapse text-left text-sm"
+              className="w-full min-w-[920px] border-collapse text-left text-sm"
             >
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <th className="px-4 py-3">ID</th>
                   <th className="px-4 py-3">Data / Hora</th>
-                  <th className="px-4 py-3">Árvore de Decisão</th>
-                  <th className="px-4 py-3">Regressão Logística</th>
+                  <th className="px-4 py-3">Árvore de Decisão (Gol / Res.)</th>
+                  <th className="px-4 py-3">
+                    Regressão Logística (Gol / Res.)
+                  </th>
                   <th className="px-4 py-3">Tendência Ofensiva</th>
                   <th className="px-4 py-3">Recomendação Tática</th>
                 </tr>
@@ -157,10 +190,16 @@ export function HistoricoTab() {
                         {formatDateTimePtBr(item.dataHoraSimulacao)}
                       </td>
                       <td className="px-4 py-3.5">
-                        <PredicaoBadge predicao={item.arvoreDecisao} />
+                        <PredicaoDuplaCell
+                          gol={item.predicaoGol.arvoreDecisao}
+                          resultado={item.predicaoResultado.arvoreDecisao}
+                        />
                       </td>
                       <td className="px-4 py-3.5">
-                        <PredicaoBadge predicao={item.regressaoLogistica} />
+                        <PredicaoDuplaCell
+                          gol={item.predicaoGol.regressaoLogistica}
+                          resultado={item.predicaoResultado.regressaoLogistica}
+                        />
                       </td>
                       <td className="px-4 py-3.5">
                         <span

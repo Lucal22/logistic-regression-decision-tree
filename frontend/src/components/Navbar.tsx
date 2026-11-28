@@ -26,7 +26,7 @@ export function Navbar() {
           </span>
           <div className="leading-tight">
             <span className="block text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-              SAD Futebol — Predição de Gols
+              SAD Futebol — Predição de Gols e Resultados
             </span>
             <span className="hidden text-xs text-slate-500 sm:block">
               Árvore de Decisão &amp; Regressão Logística

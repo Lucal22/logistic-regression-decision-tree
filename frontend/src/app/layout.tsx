@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SAD Futebol — Predição de Gols",
+  title: "SAD Futebol — Predição de Gols e Resultados",
   description:
-    "Sistema de Apoio à Decisão para predição de gols no futebol com Árvore de Decisão e Regressão Logística.",
+    "Sistema de Apoio à Decisão para predição simultânea de gols e resultados de partidas no futebol com Árvore de Decisão e Regressão Logística.",
 };
 
 export default function RootLayout({

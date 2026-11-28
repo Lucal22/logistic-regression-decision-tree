@@ -1,17 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Database,
-  Loader2,
-  Play,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Database, Loader2, Play, Plus, Trash2 } from "lucide-react";
 import { executarTesteManual } from "@/services/api";
 import type {
   LocalPartida,
   PartidaTesteManualItem,
+  ResultadoPartidaCodigo,
   TesteManualResponse,
 } from "@/types/sad";
 import { MetricasModeloCard } from "@/components/MetricasModeloCard";
@@ -25,23 +20,120 @@ interface LinhaTesteManual {
   escanteios: number;
   local: LocalPartida;
   marcouGolReal: 0 | 1;
+  resPartida: ResultadoPartidaCodigo;
 }
 
 const CENARIOS_PADRAO_12: Omit<LinhaTesteManual, "uid">[] = [
-  // 6 cenários com marcouGolReal: 1
-  { chutes: 19, possePercent: 66, passes: 540, escanteios: 9, local: "mandante", marcouGolReal: 1 },
-  { chutes: 16, possePercent: 61, passes: 485, escanteios: 8, local: "mandante", marcouGolReal: 1 },
-  { chutes: 14, possePercent: 54, passes: 430, escanteios: 7, local: "mandante", marcouGolReal: 1 },
-  { chutes: 15, possePercent: 41, passes: 330, escanteios: 6, local: "visitante", marcouGolReal: 1 },
-  { chutes: 13, possePercent: 48, passes: 390, escanteios: 5, local: "visitante", marcouGolReal: 1 },
-  { chutes: 17, possePercent: 58, passes: 460, escanteios: 7, local: "visitante", marcouGolReal: 1 },
-  // 6 cenários com marcouGolReal: 0
-  { chutes: 4, possePercent: 32, passes: 250, escanteios: 2, local: "visitante", marcouGolReal: 0 },
-  { chutes: 3, possePercent: 28, passes: 215, escanteios: 1, local: "visitante", marcouGolReal: 0 },
-  { chutes: 6, possePercent: 39, passes: 295, escanteios: 2, local: "mandante", marcouGolReal: 0 },
-  { chutes: 5, possePercent: 44, passes: 340, escanteios: 3, local: "visitante", marcouGolReal: 0 },
-  { chutes: 7, possePercent: 47, passes: 360, escanteios: 3, local: "mandante", marcouGolReal: 0 },
-  { chutes: 2, possePercent: 25, passes: 190, escanteios: 1, local: "visitante", marcouGolReal: 0 },
+  // 6 cenários com marcouGolReal: 1 (4 Vitórias, 2 Empates)
+  {
+    chutes: 19,
+    possePercent: 66,
+    passes: 540,
+    escanteios: 9,
+    local: "mandante",
+    marcouGolReal: 1,
+    resPartida: 2,
+  },
+  {
+    chutes: 16,
+    possePercent: 61,
+    passes: 485,
+    escanteios: 8,
+    local: "mandante",
+    marcouGolReal: 1,
+    resPartida: 2,
+  },
+  {
+    chutes: 14,
+    possePercent: 54,
+    passes: 430,
+    escanteios: 7,
+    local: "mandante",
+    marcouGolReal: 1,
+    resPartida: 1,
+  },
+  {
+    chutes: 15,
+    possePercent: 41,
+    passes: 330,
+    escanteios: 6,
+    local: "visitante",
+    marcouGolReal: 1,
+    resPartida: 2,
+  },
+  {
+    chutes: 13,
+    possePercent: 48,
+    passes: 390,
+    escanteios: 5,
+    local: "visitante",
+    marcouGolReal: 1,
+    resPartida: 1,
+  },
+  {
+    chutes: 17,
+    possePercent: 58,
+    passes: 460,
+    escanteios: 7,
+    local: "visitante",
+    marcouGolReal: 1,
+    resPartida: 2,
+  },
+  // 6 cenários com marcouGolReal: 0 (4 Derrotas, 2 Empates — nunca Vitória 2)
+  {
+    chutes: 4,
+    possePercent: 32,
+    passes: 250,
+    escanteios: 2,
+    local: "visitante",
+    marcouGolReal: 0,
+    resPartida: 0,
+  },
+  {
+    chutes: 3,
+    possePercent: 28,
+    passes: 215,
+    escanteios: 1,
+    local: "visitante",
+    marcouGolReal: 0,
+    resPartida: 0,
+  },
+  {
+    chutes: 6,
+    possePercent: 39,
+    passes: 295,
+    escanteios: 2,
+    local: "mandante",
+    marcouGolReal: 0,
+    resPartida: 0,
+  },
+  {
+    chutes: 5,
+    possePercent: 44,
+    passes: 340,
+    escanteios: 3,
+    local: "visitante",
+    marcouGolReal: 0,
+    resPartida: 1,
+  },
+  {
+    chutes: 7,
+    possePercent: 47,
+    passes: 360,
+    escanteios: 3,
+    local: "mandante",
+    marcouGolReal: 0,
+    resPartida: 1,
+  },
+  {
+    chutes: 2,
+    possePercent: 25,
+    passes: 190,
+    escanteios: 1,
+    local: "visitante",
+    marcouGolReal: 0,
+    resPartida: 0,
+  },
 ];
 
 function createRowId(): string {
@@ -58,6 +150,7 @@ function createInitialRows(): LinhaTesteManual[] {
       escanteios: 8,
       local: "mandante",
       marcouGolReal: 1,
+      resPartida: 2,
     },
     {
       uid: "row-init-2",
@@ -67,6 +160,7 @@ function createInitialRows(): LinhaTesteManual[] {
       escanteios: 2,
       local: "visitante",
       marcouGolReal: 0,
+      resPartida: 0,
     },
   ];
 }
@@ -90,6 +184,7 @@ export function TesteManualTab() {
         escanteios: 4,
         local: "mandante",
         marcouGolReal: 1,
+        resPartida: 1,
       },
     ]);
   };
@@ -145,12 +240,13 @@ export function TesteManualTab() {
         !Number.isInteger(row.passes) ||
         !Number.isFinite(row.escanteios) ||
         row.escanteios < 0 ||
-        !Number.isInteger(row.escanteios)
+        !Number.isInteger(row.escanteios) ||
+        (row.resPartida !== 0 && row.resPartida !== 1 && row.resPartida !== 2)
     );
 
     if (invalidIndex !== -1) {
       setValidationError(
-        `Verifique os valores da linha ${invalidIndex + 1}: chutes, passes e escanteios devem ser inteiros >= 0, e posse entre 0% e 100%.`
+        `Verifique os valores da linha ${invalidIndex + 1}: chutes, passes e escanteios devem ser inteiros >= 0, posse entre 0% e 100%, e resultado real válido.`
       );
       return;
     }
@@ -162,6 +258,7 @@ export function TesteManualTab() {
       escanteios: row.escanteios,
       local: row.local,
       marcouGolReal: row.marcouGolReal,
+      resPartida: row.resPartida,
     }));
 
     setLoading(true);
@@ -185,7 +282,8 @@ export function TesteManualTab() {
             </h2>
             <p className="mt-1 text-xs text-slate-500">
               Edite as partidas diretamente na tabela abaixo e informe o
-              resultado real (gabarito) para medir acurácia e matriz de confusão.
+              gabarito de gol e resultado real para avaliar ambas as matrizes de
+              confusão.
             </p>
           </div>
 
@@ -216,7 +314,7 @@ export function TesteManualTab() {
         <div className="mt-4 overflow-x-auto">
           <table
             data-testid="tabela-teste-manual"
-            className="w-full min-w-[760px] border-collapse text-left text-sm"
+            className="w-full min-w-[880px] border-collapse text-left text-sm"
           >
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -227,6 +325,7 @@ export function TesteManualTab() {
                 <th className="px-3 py-2.5">Escanteios</th>
                 <th className="px-3 py-2.5">Local</th>
                 <th className="px-3 py-2.5">Marcou Gol?</th>
+                <th className="px-3 py-2.5">Resultado Real</th>
                 <th className="px-3 py-2.5 text-right">Ação</th>
               </tr>
             </thead>
@@ -234,7 +333,7 @@ export function TesteManualTab() {
               {linhas.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="px-3 py-8 text-center text-sm text-slate-500"
                   >
                     Nenhuma partida na tabela. Clique em &quot;+ Adicionar
@@ -360,6 +459,25 @@ export function TesteManualTab() {
                         <option value={0}>Não (0)</option>
                       </select>
                     </td>
+                    <td className="px-3 py-2">
+                      <select
+                        aria-label={`Resultado real da partida ${idx + 1}`}
+                        data-testid={`select-resultado-${idx}`}
+                        value={row.resPartida}
+                        onChange={(e) =>
+                          updateRow(
+                            row.uid,
+                            "resPartida",
+                            Number(e.target.value) as ResultadoPartidaCodigo
+                          )
+                        }
+                        className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-900 focus:border-slate-900 focus:outline-none"
+                      >
+                        <option value={2}>Vitória (2)</option>
+                        <option value={1}>Empate (1)</option>
+                        <option value={0}>Derrota (0)</option>
+                      </select>
+                    </td>
                     <td className="px-3 py-2 text-right">
                       <button
                         type="button"
@@ -422,7 +540,7 @@ export function TesteManualTab() {
       {apiError ? <ApiErrorAlert error={apiError} /> : null}
 
       {resultado && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div
             data-testid="resultado-total-partidas"
             className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-3.5 shadow-xs"
@@ -435,19 +553,46 @@ export function TesteManualTab() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <MetricasModeloCard
-              titulo="Árvore de Decisão"
-              subtitulo="Desempenho sobre o lote manual informado"
-              metricas={resultado.arvoreDecisao}
-              testId="card-lote-arvore-decisao"
-            />
-            <MetricasModeloCard
-              titulo="Regressão Logística"
-              subtitulo="Desempenho sobre o lote manual informado"
-              metricas={resultado.regressaoLogistica}
-              testId="card-lote-regressao-logistica"
-            />
+          {/* Resultados: Predição de Gols (2x2) */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              1. Desempenho no Lote — Predição de Gols (Binário 2×2)
+            </h3>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <MetricasModeloCard
+                titulo="Árvore de Decisão — Gols"
+                subtitulo="Desempenho sobre o lote manual informado"
+                metricas={resultado.predicaoGol.arvoreDecisao}
+                testId="card-lote-arvore-decisao"
+              />
+              <MetricasModeloCard
+                titulo="Regressão Logística — Gols"
+                subtitulo="Desempenho sobre o lote manual informado"
+                metricas={resultado.predicaoGol.regressaoLogistica}
+                testId="card-lote-regressao-logistica"
+              />
+            </div>
+          </div>
+
+          {/* Resultados: Predição de Resultado da Partida (3x3) */}
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              2. Desempenho no Lote — Predição de Resultado (Multiclasse 3×3)
+            </h3>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <MetricasModeloCard
+                titulo="Árvore de Decisão — Resultado"
+                subtitulo="Desempenho sobre o lote manual informado (Derrota / Empate / Vitória)"
+                metricas={resultado.predicaoResultado.arvoreDecisao}
+                testId="card-lote-arvore-resultado"
+              />
+              <MetricasModeloCard
+                titulo="Regressão Logística — Resultado"
+                subtitulo="Desempenho sobre o lote manual informado (Derrota / Empate / Vitória)"
+                metricas={resultado.predicaoResultado.regressaoLogistica}
+                testId="card-lote-regressao-resultado"
+              />
+            </div>
           </div>
         </div>
       )}

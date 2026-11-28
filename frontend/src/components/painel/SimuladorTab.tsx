@@ -9,15 +9,21 @@ import {
   Play,
   Sparkles,
   TrendingUp,
+  Trophy,
   XCircle,
 } from "lucide-react";
 import { simularPartida } from "@/services/api";
 import type {
   LocalPartida,
-  ModeloPredicao,
+  ModeloGolResultado,
+  ModeloResultadoPartida,
   SimulacaoResponse,
 } from "@/types/sad";
-import { formatPercent, getTendenciaStyle } from "@/lib/sad-ui";
+import {
+  formatPercent,
+  getResultadoPartidaStyle,
+  getTendenciaStyle,
+} from "@/lib/sad-ui";
 import { ApiErrorAlert } from "@/components/painel/ApiErrorAlert";
 
 interface PresetConfig {
@@ -71,19 +77,24 @@ interface FieldErrors {
   escanteios?: string;
 }
 
-function ModeloResultadoCard({
+function clampPercent(prob: number): number {
+  if (!Number.isFinite(prob)) return 0;
+  return Math.max(0, Math.min(100, prob * 100));
+}
+
+function ModeloGolCard({
   titulo,
   predicao,
   testId,
   divergente,
 }: {
   titulo: string;
-  predicao: ModeloPredicao;
+  predicao: ModeloGolResultado;
   testId: string;
   divergente: boolean;
 }) {
-  const marcaGol = predicao.classePredita === 1;
-  const pct = Math.max(0, Math.min(100, predicao.probabilidadeGol * 100));
+  const marcaGol = predicao.classePredicao === 1;
+  const pct = clampPercent(predicao.probabilidadeGol);
   const Icon = titulo.includes("Árvore") ? GitBranch : TrendingUp;
 
   return (
@@ -148,6 +159,97 @@ function ModeloResultadoCard({
   );
 }
 
+function ModeloResultadoPartidaCard({
+  titulo,
+  predicao,
+  testId,
+  divergente,
+}: {
+  titulo: string;
+  predicao: ModeloResultadoPartida;
+  testId: string;
+  divergente: boolean;
+}) {
+  const Icon = titulo.includes("Árvore") ? GitBranch : TrendingUp;
+  const style = getResultadoPartidaStyle(
+    predicao.rotulo,
+    predicao.classePredicao
+  );
+
+  const distribuicao = [
+    {
+      key: "vitoria",
+      label: "Vitória",
+      prob: predicao.probabilidadeVitoria,
+      barClass: "bg-emerald-500",
+    },
+    {
+      key: "empate",
+      label: "Empate",
+      prob: predicao.probabilidadeEmpate,
+      barClass: "bg-amber-500",
+    },
+    {
+      key: "derrota",
+      label: "Derrota",
+      prob: predicao.probabilidadeDerrota,
+      barClass: "bg-rose-500",
+    },
+  ];
+
+  return (
+    <div
+      data-testid={testId}
+      className={`rounded-xl border bg-white p-5 shadow-xs ${
+        divergente ? "border-amber-200" : style.panelBorderClass
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900">{titulo}</h4>
+            <p className="text-xs text-slate-500">{predicao.modelo}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tracking-wide ${style.badgeClass}`}
+        >
+          <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+          {style.label}
+        </span>
+      </div>
+
+      <div className="mt-4 space-y-2.5">
+        {distribuicao.map((item) => {
+          const pct = clampPercent(item.prob);
+          return (
+            <div key={item.key}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-medium text-slate-600">{item.label}</span>
+                <span className="font-mono font-bold text-slate-900">
+                  {formatPercent(item.prob)}
+                </span>
+              </div>
+              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${item.barClass}`}
+                  style={{ width: `${pct.toFixed(1)}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function SimuladorTab() {
   const [chutes, setChutes] = useState<string>("16");
   const [possePercent, setPossePercent] = useState<string>("62");
@@ -163,17 +265,32 @@ export function SimuladorTab() {
     const errors: FieldErrors = {};
 
     const chutesNum = Number(chutes);
-    if (chutes.trim() === "" || !Number.isFinite(chutesNum) || chutesNum < 0 || !Number.isInteger(chutesNum)) {
+    if (
+      chutes.trim() === "" ||
+      !Number.isFinite(chutesNum) ||
+      chutesNum < 0 ||
+      !Number.isInteger(chutesNum)
+    ) {
       errors.chutes = "Informe um número inteiro maior ou igual a 0.";
     }
 
     const posseNum = Number(possePercent);
-    if (possePercent.trim() === "" || !Number.isFinite(posseNum) || posseNum < 0 || posseNum > 100) {
+    if (
+      possePercent.trim() === "" ||
+      !Number.isFinite(posseNum) ||
+      posseNum < 0 ||
+      posseNum > 100
+    ) {
       errors.posse = "A posse de bola deve estar entre 0% e 100%.";
     }
 
     const passesNum = Number(passes);
-    if (passes.trim() === "" || !Number.isFinite(passesNum) || passesNum < 0 || !Number.isInteger(passesNum)) {
+    if (
+      passes.trim() === "" ||
+      !Number.isFinite(passesNum) ||
+      passesNum < 0 ||
+      !Number.isInteger(passesNum)
+    ) {
       errors.passes = "Informe um número inteiro maior ou igual a 0.";
     }
 
@@ -233,10 +350,17 @@ export function SimuladorTab() {
     return Math.min(100, Math.max(0, num));
   })();
 
-  const modelosDivergem =
+  const golDiverge =
     resultado !== null &&
-    resultado.arvoreDecisao.classePredita !==
-      resultado.regressaoLogistica.classePredita;
+    resultado.predicaoGol.arvoreDecisao.classePredicao !==
+      resultado.predicaoGol.regressaoLogistica.classePredicao;
+
+  const resultadoDiverge =
+    resultado !== null &&
+    resultado.predicaoResultado.arvoreDecisao.classePredicao !==
+      resultado.predicaoResultado.regressaoLogistica.classePredicao;
+
+  const modelosDivergem = golDiverge || resultadoDiverge;
 
   const tendenciaStyle = resultado
     ? getTendenciaStyle(resultado.tendenciaOfensiva)
@@ -274,7 +398,10 @@ export function SimuladorTab() {
                   onClick={() => applyPreset(preset)}
                   className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
                 >
-                  <Sparkles className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                  <Sparkles
+                    className="h-3 w-3 text-slate-500"
+                    aria-hidden="true"
+                  />
                   <span>{preset.label}</span>
                 </button>
               ))}
@@ -305,7 +432,9 @@ export function SimuladorTab() {
                 }`}
               />
               {fieldErrors.chutes && (
-                <p className="mt-1 text-xs text-rose-600">{fieldErrors.chutes}</p>
+                <p className="mt-1 text-xs text-rose-600">
+                  {fieldErrors.chutes}
+                </p>
               )}
             </div>
 
@@ -480,8 +609,8 @@ export function SimuladorTab() {
         </form>
       </div>
 
-      {/* Coluna Direita: Veredito SAD + Comparativo Lado a Lado */}
-      <div className="space-y-4 lg:col-span-7">
+      {/* Coluna Direita: Veredito SAD + Predição de Gol + Predição de Resultado */}
+      <div className="space-y-5 lg:col-span-7">
         {apiError ? <ApiErrorAlert error={apiError} /> : null}
 
         {!resultado ? (
@@ -498,7 +627,7 @@ export function SimuladorTab() {
             <p className="mt-1.5 max-w-md text-sm text-slate-600">
               Configure os parâmetros da partida ao lado (ou escolha um dos
               presets) e clique em <strong>Simular Partida</strong> para
-              comparar os vereditos dos dois modelos.
+              comparar os vereditos de gol e resultado da partida.
             </p>
           </div>
         ) : (
@@ -524,11 +653,58 @@ export function SimuladorTab() {
 
                     {modelosDivergem && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
-                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                        Divergência entre modelos
+                        <AlertTriangle
+                          className="h-3.5 w-3.5"
+                          aria-hidden="true"
+                        />
+                        {golDiverge && resultadoDiverge
+                          ? "Divergência em gol e resultado"
+                          : golDiverge
+                            ? "Divergência na predição de gol"
+                            : "Divergência no resultado da partida"}
                       </span>
                     )}
                   </div>
+                </div>
+              </div>
+
+              {/* Cruzamento Gol + Resultado por Modelo */}
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+                  <span className="font-semibold text-slate-500">
+                    Síntese Árvore de Decisão
+                  </span>
+                  <p className="mt-1 font-medium text-slate-900">
+                    {resultado.predicaoGol.arvoreDecisao.classePredicao === 1
+                      ? "Marca Gol"
+                      : "Não Marca Gol"}{" "}
+                    •{" "}
+                    {
+                      getResultadoPartidaStyle(
+                        resultado.predicaoResultado.arvoreDecisao.rotulo,
+                        resultado.predicaoResultado.arvoreDecisao.classePredicao
+                      ).shortLabel
+                    }
+                  </p>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+                  <span className="font-semibold text-slate-500">
+                    Síntese Regressão Logística
+                  </span>
+                  <p className="mt-1 font-medium text-slate-900">
+                    {resultado.predicaoGol.regressaoLogistica
+                      .classePredicao === 1
+                      ? "Marca Gol"
+                      : "Não Marca Gol"}{" "}
+                    •{" "}
+                    {
+                      getResultadoPartidaStyle(
+                        resultado.predicaoResultado.regressaoLogistica.rotulo,
+                        resultado.predicaoResultado.regressaoLogistica
+                          .classePredicao
+                      ).shortLabel
+                    }
+                  </p>
                 </div>
               </div>
 
@@ -547,33 +723,61 @@ export function SimuladorTab() {
                     Fatores Ofensivos Identificados
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
-                    {resultado.fatoresOfensivosIdentificados.map((fator, idx) => (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
-                      >
-                        {fator}
-                      </span>
-                    ))}
+                    {resultado.fatoresOfensivosIdentificados.map(
+                      (fator, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                        >
+                          {fator}
+                        </span>
+                      )
+                    )}
                   </div>
                 </div>
               )}
             </section>
 
-            {/* Dois Cards Lado a Lado */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ModeloResultadoCard
-                titulo="Árvore de Decisão"
-                predicao={resultado.arvoreDecisao}
-                testId="card-arvore-decisao"
-                divergente={modelosDivergem}
-              />
-              <ModeloResultadoCard
-                titulo="Regressão Logística"
-                predicao={resultado.regressaoLogistica}
-                testId="card-regressao-logistica"
-                divergente={modelosDivergem}
-              />
+            {/* Seção 1: Predição de Gol (Binária) */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                1. Predição de Gol (Binária)
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <ModeloGolCard
+                  titulo="Árvore de Decisão"
+                  predicao={resultado.predicaoGol.arvoreDecisao}
+                  testId="card-arvore-decisao"
+                  divergente={golDiverge}
+                />
+                <ModeloGolCard
+                  titulo="Regressão Logística"
+                  predicao={resultado.predicaoGol.regressaoLogistica}
+                  testId="card-regressao-logistica"
+                  divergente={golDiverge}
+                />
+              </div>
+            </div>
+
+            {/* Seção 2: Predição de Resultado da Partida (Multiclasse) */}
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                2. Predição de Resultado da Partida (Multiclasse)
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <ModeloResultadoPartidaCard
+                  titulo="Árvore de Decisão"
+                  predicao={resultado.predicaoResultado.arvoreDecisao}
+                  testId="card-arvore-resultado"
+                  divergente={resultadoDiverge}
+                />
+                <ModeloResultadoPartidaCard
+                  titulo="Regressão Logística"
+                  predicao={resultado.predicaoResultado.regressaoLogistica}
+                  testId="card-regressao-resultado"
+                  divergente={resultadoDiverge}
+                />
+              </div>
             </div>
           </>
         )}

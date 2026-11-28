@@ -6,6 +6,10 @@ export type TendenciaOfensiva =
   | "DESEMPENHO_INCONSISTENTE"
   | "BAIXA_EFETIVIDADE";
 
+export type ResultadoPartidaCodigo = 0 | 1 | 2;
+
+export type RotuloResultadoPartida = "DERROTA" | "EMPATE" | "VITORIA";
+
 export interface PartidaRequest {
   chutes: number;
   posseDeBola: number;
@@ -14,17 +18,36 @@ export interface PartidaRequest {
   local: LocalPartida;
 }
 
-export interface ModeloPredicao {
+export interface ModeloGolResultado {
   modelo: string;
-  classePredita: 0 | 1;
+  classePredicao: number;
   probabilidadeGol: number;
+}
+
+export interface ModeloResultadoPartida {
+  modelo: string;
+  classePredicao: ResultadoPartidaCodigo;
+  rotulo: RotuloResultadoPartida;
+  probabilidadeDerrota: number;
+  probabilidadeEmpate: number;
+  probabilidadeVitoria: number;
+}
+
+export interface GrupoPredicaoGol {
+  arvoreDecisao: ModeloGolResultado;
+  regressaoLogistica: ModeloGolResultado;
+}
+
+export interface GrupoPredicaoResultado {
+  arvoreDecisao: ModeloResultadoPartida;
+  regressaoLogistica: ModeloResultadoPartida;
 }
 
 export interface SimulacaoResponse {
   id: number;
   dataHoraSimulacao: string;
-  arvoreDecisao: ModeloPredicao;
-  regressaoLogistica: ModeloPredicao;
+  predicaoGol: GrupoPredicaoGol;
+  predicaoResultado: GrupoPredicaoResultado;
   tendenciaOfensiva: TendenciaOfensiva;
   recomendacaoTatica: string;
   fatoresOfensivosIdentificados: string[];
@@ -32,31 +55,35 @@ export interface SimulacaoResponse {
 
 export interface PartidaTesteManualItem extends PartidaRequest {
   marcouGolReal: 0 | 1;
+  resPartida: ResultadoPartidaCodigo;
 }
 
 export interface TesteManualRequest {
   partidas: PartidaTesteManualItem[];
 }
 
-export type MatrizConfusao = [[number, number], [number, number]];
-
 export interface MetricasModelo {
   acuracia: number;
   precisao: number;
   recall: number;
   f1_score: number;
-  matriz: MatrizConfusao;
+  matriz: number[][];
+}
+
+export interface GrupoMetricasModelos {
+  arvoreDecisao: MetricasModelo;
+  regressaoLogistica: MetricasModelo;
 }
 
 export interface TesteManualResponse {
   totalPartidas: number;
-  arvoreDecisao: MetricasModelo;
-  regressaoLogistica: MetricasModelo;
+  predicaoGol: GrupoMetricasModelos;
+  predicaoResultado: GrupoMetricasModelos;
 }
 
 export interface MetricasGlobaisResponse {
-  arvoreDecisao: MetricasModelo;
-  regressaoLogistica: MetricasModelo;
+  predicaoGol: GrupoMetricasModelos;
+  predicaoResultado: GrupoMetricasModelos;
 }
 
 export type ErrorDetails = string[] | Record<string, string> | string;
