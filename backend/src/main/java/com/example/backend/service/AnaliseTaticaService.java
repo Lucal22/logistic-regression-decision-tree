@@ -19,6 +19,9 @@ public class AnaliseTaticaService {
 
     /**
      * [MÉTODO MCCABE 1]
+     *  Nós (N): 14 nós
+     *  Arestas (E): 20 arestas
+     * V(G) = E - N + 2 = 20 - 14 + 2 = 8
      * Cruza a predição de Gol e de Resultado (Vitória/Empate/Derrota)
      * entre Árvore de Decisão e Regressão Logística.
      */
@@ -66,6 +69,9 @@ public class AnaliseTaticaService {
 
     /**
      * [MÉTODO MCCABE 2]
+     * Nós (N): 21 nós
+     * Arestas (E): 32 arestas
+     * V(G) = E - N + 2 = 32 - 21 + 2 = 13
      * Avalia os indicadores estatísticos da partida para gerar fatores explicativos.
      */
     public List<String> analisarIndicadoresOfensivos(PartidaRequestDTO partida) {
