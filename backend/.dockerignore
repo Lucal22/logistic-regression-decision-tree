@@ -1,0 +1,8 @@
+target/
+.env
+.git/
+.gitignore
+.idea/
+*.iml
+**/python/.venv/
+**/python/__pycache__/
