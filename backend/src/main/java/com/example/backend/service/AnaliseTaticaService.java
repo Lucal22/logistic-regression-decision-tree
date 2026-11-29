@@ -14,11 +14,10 @@ public class AnaliseTaticaService {
 
     public record ResultadoConsolidado(
             TendenciaOfensiva tendencia,
-            String recomendacao
-    ) {}
+            String recomendacao) {
+    }
 
     /**
-     * [MÉTODO MCCABE 1]
      * Cruza a predição de Gol e de Resultado (Vitória/Empate/Derrota)
      * entre Árvore de Decisão e Regressão Logística.
      */
@@ -26,8 +25,7 @@ public class AnaliseTaticaService {
             ModeloGolResultado arvoreGol,
             ModeloGolResultado regressaoGol,
             ModeloResultadoPartida arvoreRes,
-            ModeloResultadoPartida regressaoRes
-    ) {
+            ModeloResultadoPartida regressaoRes) {
         boolean consensoGol = arvoreGol.classePredicao() == 1 && regressaoGol.classePredicao() == 1;
         boolean consensoVitoria = arvoreRes.classePredicao() == 2 && regressaoRes.classePredicao() == 2;
         boolean consensoDerrota = arvoreRes.classePredicao() == 0 && regressaoRes.classePredicao() == 0;
@@ -37,47 +35,42 @@ public class AnaliseTaticaService {
             if (mediaProbGol >= 0.75) {
                 return new ResultadoConsolidado(
                         TendenciaOfensiva.ALTA_EFICIENCIA,
-                        "Alta Eficiência e Domínio: ambos os modelos apontam gol e vitória com forte confiança. Manter agressividade ofensiva."
-                );
+                        "Alta Eficiência e Domínio: ambos os modelos apontam gol e vitória com forte confiança. Manter agressividade ofensiva.");
             }
             return new ResultadoConsolidado(
                     TendenciaOfensiva.TENDENCIA_POSITIVA,
-                    "Cenário Favorável: consenso de gol e vitória, mas com margem moderada. Buscar maior precisão nas finalizações."
-            );
+                    "Cenário Favorável: consenso de gol e vitória, mas com margem moderada. Buscar maior precisão nas finalizações.");
         } else if (consensoGol && consensoDerrota) {
             return new ResultadoConsolidado(
                     TendenciaOfensiva.DESEMPENHO_INCONSISTENTE,
-                    "Alerta Tático (Gol sem Vitória): modelos indicam tendência de marcar gol, mas apontam risco de derrota. Reforçar recomposição defensiva."
-            );
+                    "Alerta Tático (Gol sem Vitória): modelos indicam tendência de marcar gol, mas apontam risco de derrota. Reforçar recomposição defensiva.");
         } else if (arvoreGol.classePredicao() == 1 || regressaoGol.classePredicao() == 1) {
             return new ResultadoConsolidado(
                     TendenciaOfensiva.DESEMPENHO_INCONSISTENTE,
                     "Cenário Equilibrado / Divergente: modelos divergem quanto ao gol ou resultado ("
-                            + arvoreRes.rotulo() + " vs " + regressaoRes.rotulo() + "). Ajustar criação de jogadas."
-            );
+                            + arvoreRes.rotulo() + " vs " + regressaoRes.rotulo() + "). Ajustar criação de jogadas.");
         } else {
             return new ResultadoConsolidado(
                     TendenciaOfensiva.BAIXA_EFETIVIDADE,
                     "Baixa Efetividade Ofensiva: modelos indicam alto risco de passar em branco (tendência de "
-                            + arvoreRes.rotulo() + "). Aumentar presença na área."
-            );
+                            + arvoreRes.rotulo() + "). Aumentar presença na área.");
         }
     }
 
     /**
-     * [MÉTODO MCCABE 2]
-     * Avalia os indicadores estatísticos da partida para gerar fatores explicativos.
+     * Avalia os indicadores estatísticos da partida para gerar fatores
+     * explicativos.
      */
     public List<String> analisarIndicadoresOfensivos(PartidaRequestDTO partida) {
         List<String> fatores = new ArrayList<>();
         List<String> indicadores = List.of("CHUTES", "POSSE", "PASSES", "ESCANTEIOS", "LOCAL");
 
         for (String indicador : indicadores) {
-            if ("CHUTES".equals(indicador) && partida.chutes() >= 14) {
+            if ("CHUTES".equals(indicador) && partida.chutes() >= 16) {
                 fatores.add("Alto volume de finalizações (" + partida.chutes() + " chutes)");
             } else if ("POSSE".equals(indicador) && partida.posseDeBola() >= 0.58) {
                 fatores.add("Domínio territorial com posse elevada (" + Math.round(partida.posseDeBola() * 100) + "%)");
-            } else if ("PASSES".equals(indicador) && partida.passes() >= 450) {
+            } else if ("PASSES".equals(indicador) && partida.passes() >= 485) {
                 fatores.add("Boa circulação e construção ofensiva (" + partida.passes() + " passes)");
             } else if ("ESCANTEIOS".equals(indicador) && partida.escanteios() >= 7) {
                 fatores.add("Pressão constante com bolas paradas (" + partida.escanteios() + " escanteios)");
