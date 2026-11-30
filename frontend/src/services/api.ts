@@ -9,7 +9,7 @@ import type {
 } from "@/types/sad";
 
 const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api"
+  process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || "http://localhost:8080/api"
 ).replace(/\/$/, "");
 
 export class SadApiError extends Error {
